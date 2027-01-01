@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HYPERION - Webhook Missile Command</title>
+    <style>
+        :root {
+            --bg-color: #0a0a0a;
+            --panel-bg: #141414;
+            --text-color: #e0e0e0;
+            --accent-green: #00ff41;
+            --accent-red: #ff003c;
+            --border-color: #333;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Courier New', Courier, monospace;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        h1 {
+            color: var(--accent-green);
+            text-shadow: 0 0 10px var(--accent-green);
+            margin-bottom: 5px;
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.1);
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #888;
+        }
+
+        input[type="text"], textarea {
+            width: 100%;
+            background: #000;
+            border: 1px solid #444;
+            color: var(--accent-green);
+            padding: 12px;
+            font-family: inherit;
+            box-sizing: border-box;
+            border-radius: 4px;
+        }
+
+        textarea {
+            height: 100px;
+            resize: vertical;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        button {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 4px;
+            font-weight: bold;
+            cursor: pointer;
+            font-family: inherit;
+            text-transform: uppercase;
+            transition: all 0.2s;
+        }
+
+        .btn-launch {
+            background: var(--accent-green);
+            color: #000;
+            box-shadow: 0 0 15px var(--accent-green);
+        }
+
+        .btn-launch:hover {
+            background: #fff;
+            box-shadow: 0 0 25px #fff;
+        }
+
+        .btn-stop {
+            background: var(--accent-red);
+            color: #fff;
+            box-shadow: 0 0 15px var(--accent-red);
+        }
+
+        .stats-panel {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .stat-box {
+            background: #000;
+            border: 1px solid var(--border-color);
+            padding: 15px;
+            border-radius: 4px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--accent-green);
+        }
+
+        .history-container {
+            max-height: 300px;
+            overflow-y: auto;
+            border-top: 1px solid var(--border-color);
+            padding-top: 10px;
+        }
+
+        /* Scrollbar styling */
+        .history-container::-webkit-scrollbar {
+            width: 8px;
+        }
+        .history-container::-webkit-scrollbar-track {
+            background: #000;
+        }
+        .history-container::-webkit-scrollbar-thumb {
+            background: #333;
+        }
+
+        .log-entry {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px;
+            border-bottom: 1px solid #222;
+            font-size: 13px;
+            animation: fadeIn 0.2s ease-in;
+        }
+
+        .log-entry.success {
+            color: var(--accent-green);
+        }
+
+        .log-entry.error {
+            color: var(--accent-red);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateX(-10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #333;
+            margin-right: 8px;
+        }
+
+        .status-indicator.active {
+            background: var(--accent-green);
+            box-shadow: 0 0 5px var(--accent-green);
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0% { opacity: 1; }
+            50% { opacity: 0.3; }
+            100% { opacity: 1; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <h1>HYPERION MISSILE COMMAND</h1>
+    <div class="subtitle">INFINITE WEBHOOK SPAM PROTOCOL // SPEED: MAXIMUM</div>
+
+    <div class="container">
+        <div class="input-group">
+            <label>WEBHOOK URL</label>
+            <input type="text" id="webhookUrl" placeholder="https://discord.com/api/webhooks/..." value="">
+        </div>
+
+        <div class="input-group">
+            <label>MESSAGE CONTENT (Supports Embeds)</label>
+            <textarea id="messageContent" placeholder='{"content": "SPAM ATTACK INITIATED"}'>{"content": "🚀 HYPERION MISSILE STRIKE INCOMING... 🚀\n\n⚠️ SYSTEM BREACH DETECTED ⚠️\n\n[DATA CORRUPTION IMMINENT]"}</textarea>
+        </div>
+
+        <div class="stats-panel">
+            <div class="stat-box">
+                <div class="stat-label">TOTAL LAUNCHED</div>
+                <div class="stat-value" id="totalCount">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">STATUS</div>
+                <div class="stat-value" style="font-size: 18px;">
+                    <span id="statusDot" class="status-indicator"></span>
+                    <span id="statusText">IDLE</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn-launch" id="launchBtn" onclick="startSpam()">INITIATE LAUNCH</button>
+            <button class="btn-stop" id="stopBtn" onclick="stopSpam()" disabled>ABORT MISSION</button>
+        </div>
+
+        <div class="history-container" id="logContainer">
+            <!-- Logs will appear here -->
+            <div style="padding: 10px; color: #444; text-align: center;">Ready to fire...</div>
+        </div>
+    </div>
+
+    <script>
+        let isSpamming = false;
+        let spamInterval = null;
+        let count = 0;
+        
+        const launchBtn = document.getElementById('launchBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const statusDot = document.getElementById('statusDot');
+        const statusText = document.getElementById('statusText');
+        const totalCountEl = document.getElementById('totalCount');
+        const logContainer = document.getElementById('logContainer');
+
+        async function sendWebhook(url, content) {
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ content: content })
+                });
+
+                if (response.ok) {
+                    return true;
+                } else {
+                    return false;
+                }
+            } catch (error) {
+                return false;
+            }
+        }
+
+        function addLog(message, type) {
+            const div = document.createElement('div');
+            div.className = `log-entry ${type}`;
+            
+            const time = new Date().toLocaleTimeString();
+            const icon = type === 'success' ? '[OK]' : '[ERR]';
+            
+            div.innerHTML = `<span>${time} ${icon}</span> <span>${message}</span>`;
+            
+            // Add to top
+            logContainer.insertBefore(div, logContainer.firstChild);
+            
+            // Keep only last 50 logs to prevent lag
+            if (logContainer.children.length > 50) {
+                logContainer.removeChild(logContainer.lastChild);
+            }
+        }
+
+        async function startSpam() {
+            const url = document.getElementById('webhookUrl').value.trim();
+            const content = document.getElementById('messageContent').value.trim();
+
+            if (!url) {
+                alert("Please enter a Webhook URL!");
+                return;
+            }
+
+            if (!content) {
+                alert("Message content cannot be empty!");
+                return;
+            }
+
+            isSpamming = true;
+            launchBtn.disabled = true;
+            stopBtn.disabled = false;
+            statusDot.classList.add('active');
+            statusText.innerText = "SPAMMING";
+            statusText.style.color = "var(--accent-green)";
+
+            // Infinite Loop
+            while (isSpamming) {
+                const success = await sendWebhook(url, content);
+                
+                count++;
+                totalCountEl.innerText = count.toLocaleString();
+
+                if (success) {
+                    addLog(`Missile Impact! ID: #${count}`, 'success');
+                } else {
+                    addLog(`Missile Missed! ID: #${count}`, 'error');
+                }
+
+                // Small delay to allow UI update but keep it fast
+                // Using 0ms delay means as fast as the browser/event loop allows
+                await new Promise(r => setTimeout(r, 10)); 
+            }
+        }
+
+        function stopSpam() {
+            isSpamming = false;
+            launchBtn.disabled = false;
+            stopBtn.disabled = true;
+            statusDot.classList.remove('active');
+            statusText.innerText = "PAUSED";
+            statusText.style.color = "#fff";
+            addLog(`Mission Paused. Total Hits: ${count}`, 'success');
+        }
+    </script>
+</body>
+</html>
